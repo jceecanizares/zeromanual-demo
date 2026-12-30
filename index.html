@@ -96,17 +96,62 @@
     .proof a span { display: block; font-size: 11px; font-weight: 600; color: var(--cyan); margin-top: 3px; }
     .hide { display: none; }
     .note { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+    .doors {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: rgba(18,22,29,0.9); border: 1px solid var(--border);
+      padding: 6px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .door-btn {
+      border: 1px solid transparent; border-radius: 10px; padding: 11px 10px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      text-align: center; transition: all 0.15s;
+    }
+    .door-btn strong { display: block; font-size: 13px; font-weight: 900; letter-spacing: 0.2px; }
+    .door-btn span { display: block; font-size: 10.5px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
+    .door-btn.active {
+      background: linear-gradient(135deg, rgba(216,178,94,0.18), rgba(56,189,248,0.12));
+      border-color: rgba(216,178,94,0.6); color: var(--text);
+    }
+    .door-btn.active-cyan {
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(52,211,153,0.12));
+      border-color: rgba(56,189,248,0.6); color: var(--text);
+    }
+    .syllabus {
+      background: #0D1117; border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .syllabus-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .syllabus ul { list-style: none; display: grid; gap: 6px; font-size: 12.5px; color: #E5E7EB; }
+    .syllabus li strong { color: var(--gold); }
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--cyan), #67E8F9);
+      color: #0B0D11; box-shadow: 0 10px 28px rgba(56,189,248,0.28);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div class="pill"><span class="dot"></span>@ZEROMANUALHQ</div>
-      <div class="pill tag">LIVE SANDBOX</div>
+      <div class="pill tag">2 WAYS TO START</div>
     </div>
 
-    <h1>Test the <span>1-Link Intake</span> &amp; Instant Alert Flow</h1>
-    <p class="sub">No calling bots. No bloated $300/mo CRM. Submit a dummy inquiry below to see how every lead gets structured, logged, and alerted in seconds.</p>
+    <h1>Choose Your <span>Zero Manual</span> Path</h1>
+    <p class="sub">No calling bots. No bloated $300/mo CRM. Pick whether you want us to <strong>install the system for you</strong> or <strong>learn to build it step by step</strong>.</p>
+
+    <div class="doors">
+      <button type="button" class="door-btn active" id="doorInstall">
+        <strong>Install It For Me</strong>
+        <span>Done-For-You • Live Demo</span>
+      </button>
+      <button type="button" class="door-btn" id="doorLearn">
+        <strong>Learn To Build It</strong>
+        <span>Starter Kit • Waitlist</span>
+      </button>
+    </div>
 
     <div class="card" id="formCard">
       <form id="demoForm">
@@ -145,13 +190,42 @@
       </form>
     </div>
 
+    <div class="card hide" id="learnCard">
+      <div class="syllabus">
+        <div class="syllabus-title">Step-by-Step Starter Kit (Founding Waitlist)</div>
+        <ul>
+          <li><strong>Module 1:</strong> Build a clean 1-Link Form (free hosting)</li>
+          <li><strong>Module 2:</strong> Auto-log every lead into Google Sheets</li>
+          <li><strong>Module 3:</strong> Instant &lt;5s email alert + client handoff</li>
+        </ul>
+      </div>
+      <form id="learnForm">
+        <label for="learnName">Your Name</label>
+        <input id="learnName" required placeholder="e.g., Jamie Cruz" />
+
+        <label for="learnEmail">Your Best Email</label>
+        <input id="learnEmail" type="email" required placeholder="you@gmail.com" />
+
+        <label for="learnGoal">What Do You Want To Build First?</label>
+        <select id="learnGoal">
+          <option>Real estate lead form + Google Sheet</option>
+          <option>Cafe / food stall 1-Link order system</option>
+          <option>Clinic booking + instant alert flow</option>
+          <option>Build &amp; sell systems to clients</option>
+        </select>
+
+        <button class="btn btn-cyan" type="submit">JOIN EARLY-ACCESS WAITLIST</button>
+        <p class="note">Get notified first with founding pricing ($19 US / PHP 499 PH).</p>
+      </form>
+    </div>
+
     <div class="card hide" id="doneCard">
-      <div class="badge-ok">INTAKE STRUCTURED &amp; LOGGED</div>
-      <h1 style="font-size:21px;margin-bottom:6px;">Your Ticket Is Ready</h1>
-      <p class="sub" style="margin-bottom:8px;">This is the exact alert format sent to a business owner + Google Sheet row the second a lead submits.</p>
+      <div class="badge-ok" id="doneBadge">INTAKE STRUCTURED &amp; LOGGED</div>
+      <h1 style="font-size:21px;margin-bottom:6px;" id="doneTitle">Your Ticket Is Ready</h1>
+      <p class="sub" style="margin-bottom:8px;" id="doneSub">This is the exact alert format sent to a business owner + Google Sheet row the second a lead submits.</p>
       <div class="ticket" id="ticketText"></div>
       <button class="btn" id="copyBtn">COPY SUMMARY FOR DM</button>
-      <button class="btn btn-ghost" id="againBtn">RUN ANOTHER TEST</button>
+      <button class="btn btn-ghost" id="againBtn">START OVER</button>
     </div>
 
     <div class="proof">
@@ -173,11 +247,50 @@
     // Paste deployed Google Apps Script Web App URL here once authorized on u/0.
     const WEBHOOK_URL = "";
 
-    const form = document.getElementById("demoForm");
+    const doorInstall = document.getElementById("doorInstall");
+    const doorLearn = document.getElementById("doorLearn");
     const formCard = document.getElementById("formCard");
+    const learnCard = document.getElementById("learnCard");
     const doneCard = document.getElementById("doneCard");
+    const doneBadge = document.getElementById("doneBadge");
+    const doneTitle = document.getElementById("doneTitle");
+    const doneSub = document.getElementById("doneSub");
     const ticketText = document.getElementById("ticketText");
+    const form = document.getElementById("demoForm");
+    const learnForm = document.getElementById("learnForm");
     let latestSummary = "";
+    let activeDoor = "install";
+
+    function showDoor(door) {
+      activeDoor = door;
+      doneCard.classList.add("hide");
+      if (door === "install") {
+        doorInstall.classList.add("active");
+        doorLearn.classList.remove("active-cyan");
+        formCard.classList.remove("hide");
+        learnCard.classList.add("hide");
+      } else {
+        doorInstall.classList.remove("active");
+        doorLearn.classList.add("active-cyan");
+        formCard.classList.add("hide");
+        learnCard.classList.remove("hide");
+      }
+    }
+
+    doorInstall.addEventListener("click", () => showDoor("install"));
+    doorLearn.addEventListener("click", () => showDoor("learn"));
+
+    async function postWebhook(payload) {
+      if (!WEBHOOK_URL) return;
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -190,22 +303,12 @@
         volume: document.getElementById("volume").value,
         leak: document.getElementById("leak").value,
         email: document.getElementById("email").value.trim(),
-        source: "zeromanual-demo"
+        source: "zm-door-install"
       };
-
-      if (WEBHOOK_URL) {
-        try {
-          await fetch(WEBHOOK_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-        } catch (err) {}
-      }
+      await postWebhook(payload);
 
       latestSummary =
-        `[NEW LEAD ALERT] ${payload.ticketId}\n` +
+        `[INSTALL IT FOR ME] ${payload.ticketId}\n` +
         `Name: ${payload.name}\n` +
         `Business: ${payload.bizType}\n` +
         `Volume: ${payload.volume}\n` +
@@ -213,8 +316,39 @@
         `Email: ${payload.email}\n` +
         `Logged: Google Sheet Row Ready`;
 
+      doneBadge.textContent = "INTAKE STRUCTURED & LOGGED";
+      doneTitle.textContent = "Your Ticket Is Ready";
+      doneSub.textContent = "This is the exact alert format sent to a business owner + Google Sheet row the second a lead submits.";
       ticketText.textContent = latestSummary;
       formCard.classList.add("hide");
+      doneCard.classList.remove("hide");
+    });
+
+    learnForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passId = "ZMC-" + String(Math.floor(1000 + Math.random() * 9000));
+      const payload = {
+        ticketId: passId,
+        timestamp: new Date().toISOString(),
+        name: document.getElementById("learnName").value.trim(),
+        email: document.getElementById("learnEmail").value.trim(),
+        goal: document.getElementById("learnGoal").value,
+        source: "zm-door-course-waitlist"
+      };
+      await postWebhook(payload);
+
+      latestSummary =
+        `[STARTER KIT WAITLIST] ${payload.ticketId}\n` +
+        `Name: ${payload.name}\n` +
+        `Email: ${payload.email}\n` +
+        `First Build: ${payload.goal}\n` +
+        `Status: Early-Access Spot Saved`;
+
+      doneBadge.textContent = "WAITLIST SPOT SAVED";
+      doneTitle.textContent = "You're On The Founding List";
+      doneSub.textContent = "Copy your pass below and DM it to @ZeroManualHQ so we save your founding rate first.";
+      ticketText.textContent = latestSummary;
+      learnCard.classList.add("hide");
       doneCard.classList.remove("hide");
     });
 
@@ -225,9 +359,9 @@
 
     document.getElementById("againBtn").addEventListener("click", () => {
       form.reset();
+      learnForm.reset();
       document.getElementById("copyBtn").textContent = "COPY SUMMARY FOR DM";
-      doneCard.classList.add("hide");
-      formCard.classList.remove("hide");
+      showDoor(activeDoor);
     });
   </script>
 </body>
