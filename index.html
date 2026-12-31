@@ -23,7 +23,7 @@
                   var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 20px 16px 88px;
       display: flex;
       justify-content: center;
     }
@@ -130,6 +130,17 @@
       background: linear-gradient(135deg, var(--cyan), #67E8F9);
       color: #0B0D11; box-shadow: 0 10px 28px rgba(56,189,248,0.28);
     }
+    .sticky-cta {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 10px 16px; background: rgba(11,13,17,0.95);
+      border-top: 1px solid rgba(216,178,94,0.4); font-size: 12.5px; font-weight: 700;
+    }
+    .sticky-cta a {
+      padding: 7px 14px; border-radius: 999px; text-decoration: none;
+      background: linear-gradient(135deg, var(--gold), #E8C97B);
+      color: #0B0D11; font-weight: 900; font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -185,6 +196,7 @@
         <label for="email">Your Email (for alert preview)</label>
         <input id="email" type="email" required placeholder="you@company.com" />
 
+        <button class="btn btn-ghost" type="button" id="fillSampleBtn">FILL SAMPLE US LEAD (1-CLICK DEMO)</button>
         <button class="btn" type="submit">RUN LIVE INTAKE TEST</button>
         <p class="note">Built by JC Canizares • Installed for clients in 60 minutes.</p>
       </form>
@@ -215,7 +227,7 @@
         </select>
 
         <button class="btn btn-cyan" type="submit">JOIN EARLY-ACCESS WAITLIST</button>
-        <p class="note">Get notified first with founding pricing ($19 US / PHP 499 PH).</p>
+        <p class="note">Get notified first with founding early-access pricing ($19).</p>
       </form>
     </div>
 
@@ -243,7 +255,20 @@
     </div>
   </div>
 
+  <div class="sticky-cta">
+    <span>Want this creative + lead engine live in 72 hours?</span>
+    <a href="mailto:jceecanizares@gmail.com?subject=72-Hour%20Zero%20Manual%20Sprint">Email JC →</a>
+  </div>
+
   <script>
+    document.getElementById("fillSampleBtn")?.addEventListener("click", () => {
+      document.getElementById("name").value = "Jordan Reyes";
+      document.getElementById("bizType").value = "Dental / Aesthetic Clinic";
+      document.getElementById("volume").value = "50–200 / month";
+      document.getElementById("leak").value = "Buried DMs / slow replies";
+      document.getElementById("email").value = "jordan@apexskinclinic.com";
+    });
+
     // Live Google Apps Script Web App URL (u/0 ZeroManual_Sandbox_DB)
     const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz-m53tLDzth1vvYlc80JWRx04IAYeqygxKUe959rEpLLbgmqaefU1jFISRlF9Iy3kZ/exec";
 
